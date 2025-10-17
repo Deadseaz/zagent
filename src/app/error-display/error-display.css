@@ -1,0 +1,166 @@
+/* ZAGENT Error Display Styles */
+
+.error-display {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 10, 20, 0.9);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.error-content {
+  background: var(--surface-color);
+  border: 2px solid var(--primary-accent);
+  border-radius: 16px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: var(--glow-effect), var(--shadow-elevation-medium);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.error-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  border: 2px solid rgba(239, 68, 68, 0.3);
+}
+
+.error-icon svg {
+  color: #ef4444;
+}
+
+.error-details {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.error-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.error-message {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.error-dismiss {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 32px;
+  height: 32px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  color: var(--text-secondary);
+}
+
+.error-dismiss:hover {
+  background: var(--primary-accent);
+  color: var(--primary-background);
+  border-color: var(--primary-accent);
+  transform: scale(1.1);
+}
+
+/* Error severity indicators */
+.error-content[data-severity="low"] {
+  border-color: var(--secondary-accent);
+}
+
+.error-content[data-severity="medium"] {
+  border-color: #f59e0b;
+}
+
+.error-content[data-severity="high"] {
+  border-color: #ef4444;
+  animation: pulse-error 2s ease-in-out infinite;
+}
+
+.error-content[data-severity="critical"] {
+  border-color: #dc2626;
+  background: rgba(239, 68, 68, 0.05);
+  animation: pulse-critical 1s ease-in-out infinite;
+}
+
+@keyframes pulse-error {
+  0%, 100% {
+    box-shadow: var(--glow-effect), var(--shadow-elevation-medium);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(245, 158, 11, 0.5), var(--shadow-elevation-medium);
+  }
+}
+
+@keyframes pulse-critical {
+  0%, 100% {
+    box-shadow: 0 0 40px rgba(220, 38, 38, 0.5), var(--shadow-elevation-medium);
+  }
+  50% {
+    box-shadow: 0 0 60px rgba(220, 38, 38, 0.8), var(--shadow-elevation-medium);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .error-content {
+    padding: 1.5rem;
+    margin: 1rem;
+  }
+
+  .error-title {
+    font-size: 1.25rem;
+  }
+
+  .error-message {
+    font-size: 0.875rem;
+  }
+}

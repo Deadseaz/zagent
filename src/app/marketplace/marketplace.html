@@ -1,0 +1,280 @@
+<div class="marketplace-container">
+  <!-- Header -->
+  <header class="marketplace-header">
+    <div class="header-content">
+      <h1 class="marketplace-title">🛍️ ZAGENT Marketplace</h1>
+      <p class="marketplace-subtitle">Discover and install MCP servers and extensions to extend ZAGENT's capabilities</p>
+
+      <!-- Search and Filters -->
+      <div class="search-section">
+        <div class="search-bar">
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search MCP servers and extensions..."
+            [(ngModel)]="searchQuery"
+            (input)="onSearchInput()">
+
+          <button class="search-button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="filters">
+          <select class="filter-select" [(ngModel)]="selectedCategory" (change)="applyFilters()">
+            <option value="">All Categories</option>
+            <option value="productivity">Productivity</option>
+            <option value="development">Development</option>
+            <option value="data">Data</option>
+            <option value="ai">AI</option>
+            <option value="cloud">Cloud</option>
+            <option value="utilities">Utilities</option>
+          </select>
+
+          <select class="filter-select" [(ngModel)]="selectedType" (change)="applyFilters()">
+            <option value="">All Types</option>
+            <option value="mcp">MCP Servers</option>
+            <option value="extension">Extensions</option>
+          </select>
+
+          <button class="filter-button" [class.active]="showInstalledOnly" (click)="toggleInstalledFilter()">
+            Installed Only
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="marketplace-main">
+    <!-- Tabs -->
+    <div class="marketplace-tabs">
+      <button
+        class="tab-button"
+        [class.active]="activeTab === 'mcp-servers'"
+        (click)="setActiveTab('mcp-servers')">
+        MCP Servers
+        <span class="tab-count">{{ mcpServers.length }}</span>
+      </button>
+
+      <button
+        class="tab-button"
+        [class.active]="activeTab === 'extensions'"
+        (click)="setActiveTab('extensions')">
+        Extensions
+        <span class="tab-count">{{ extensions.length }}</span>
+      </button>
+
+      <button
+        class="tab-button"
+        [class.active]="activeTab === 'installed'"
+        (click)="setActiveTab('installed')">
+        Installed
+        <span class="tab-count">{{ getInstalledCount() }}</span>
+      </button>
+    </div>
+
+    <!-- Content Area -->
+    <div class="tab-content">
+      <!-- MCP Servers Tab -->
+      <div *ngIf="activeTab === 'mcp-servers'" class="servers-grid">
+        <div
+          *ngFor="let server of filteredMCPServers; trackBy: trackByServerId"
+          class="server-card"
+          [class.installed]="server.status === 'installed'">
+
+          <div class="server-header">
+            <div class="server-icon">
+              {{ server.icon || '🔧' }}
+            </div>
+            <div class="server-info">
+              <h3 class="server-name">{{ server.name }}</h3>
+              <p class="server-version">v{{ server.version }}</p>
+            </div>
+            <div class="server-status" [class.installed]="server.status === 'installed'">
+              {{ server.status === 'installed' ? 'Installed' : 'Available' }}
+            </div>
+          </div>
+
+          <p class="server-description">{{ server.description }}</p>
+
+          <div class="server-meta">
+            <div class="server-author">By {{ server.author }}</div>
+            <div class="server-rating">
+              <span class="stars">{{ getStars(server.rating) }}</span>
+              <span class="rating-text">{{ server.rating }}</span>
+            </div>
+            <div class="server-downloads">{{ server.downloadCount | number }} downloads</div>
+          </div>
+
+          <div class="server-tags">
+            <span class="category-tag">{{ server.category }}</span>
+            <span *ngFor="let tag of server.tags.slice(0, 3)" class="tag">{{ tag }}</span>
+          </div>
+
+          <div class="server-actions">
+            <button
+              *ngIf="server.status !== 'installed'"
+              class="install-button"
+              (click)="installMCPServer(server.id)"
+              [disabled]="isInstallingServer(server.id)">
+              {{ isInstallingServer(server.id) ? 'Installing...' : 'Install' }}
+            </button>
+
+            <button
+              *ngIf="server.status === 'installed'"
+              class="uninstall-button"
+              (click)="uninstallMCPServer(server.id)">
+              Uninstall
+            </button>
+
+            <button class="details-button" (click)="showServerDetails(server)">
+              Details
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extensions Tab -->
+      <div *ngIf="activeTab === 'extensions'" class="extensions-grid">
+        <div
+          *ngFor="let extension of filteredExtensions; trackBy: trackByExtensionId"
+          class="extension-card"
+          [class.installed]="extension.status === 'installed' || extension.status === 'enabled'">
+
+          <div class="extension-header">
+            <div class="extension-icon">
+              {{ extension.icon || '📦' }}
+            </div>
+            <div class="extension-info">
+              <h3 class="extension-name">{{ extension.name }}</h3>
+              <p class="extension-version">v{{ extension.version }}</p>
+            </div>
+            <div class="extension-status" [class.installed]="extension.status === 'installed' || extension.status === 'enabled'">
+              {{ extension.status === 'enabled' ? 'Enabled' : extension.status === 'installed' ? 'Installed' : 'Available' }}
+            </div>
+          </div>
+
+          <p class="extension-description">{{ extension.description }}</p>
+
+          <div class="extension-meta">
+            <div class="extension-author">By {{ extension.author }}</div>
+            <div class="extension-type">{{ extension.type | titlecase }}</div>
+            <div class="extension-target">{{ extension.target }}</div>
+          </div>
+
+          <div class="extension-permissions" *ngIf="extension.permissions.length > 0">
+            <div class="permissions-label">Permissions:</div>
+            <div class="permissions-list">
+              <span *ngFor="let permission of extension.permissions" class="permission-tag">
+                {{ permission }}
+              </span>
+            </div>
+          </div>
+
+          <div class="extension-actions">
+            <button
+              *ngIf="extension.status !== 'installed' && extension.status !== 'enabled'"
+              class="install-button"
+              (click)="installExtension(extension.id)"
+              [disabled]="isInstallingExtension(extension.id)">
+              {{ isInstallingExtension(extension.id) ? 'Installing...' : 'Install' }}
+            </button>
+
+            <button
+              *ngIf="extension.status === 'installed'"
+              class="enable-button"
+              (click)="toggleExtension(extension.id, true)">
+              Enable
+            </button>
+
+            <button
+              *ngIf="extension.status === 'enabled'"
+              class="disable-button"
+              (click)="toggleExtension(extension.id, false)">
+              Disable
+            </button>
+
+            <button class="details-button" (click)="showExtensionDetails(extension)">
+              Details
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Installed Tab -->
+      <div *ngIf="activeTab === 'installed'" class="installed-grid">
+        <!-- Installed MCP Servers -->
+        <div *ngIf="installedMCPServers.length > 0" class="installed-section">
+          <h3 class="section-title">MCP Servers</h3>
+          <div class="installed-items">
+            <div
+              *ngFor="let server of installedMCPServers; trackBy: trackByServerId"
+              class="installed-card">
+
+              <div class="installed-icon">{{ getServerIcon(server) }}</div>
+              <div class="installed-info">
+                <h4 class="installed-name">{{ server.name }}</h4>
+                <p class="installed-version">v{{ server.installedVersion }}</p>
+              </div>
+              <div class="installed-actions">
+                <button class="toggle-button" (click)="toggleMCPServer(server.id, true)">
+                  {{ server.status === 'installed' ? 'Enable' : 'Disable' }}
+                </button>
+                <button class="uninstall-button" (click)="uninstallMCPServer(server.id)">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Installed Extensions -->
+        <div *ngIf="installedExtensions.length > 0" class="installed-section">
+          <h3 class="section-title">Extensions</h3>
+          <div class="installed-items">
+            <div
+              *ngFor="let extension of installedExtensions; trackBy: trackByExtensionId"
+              class="installed-card">
+
+              <div class="installed-icon">{{ extension.icon || '📦' }}</div>
+              <div class="installed-info">
+                <h4 class="installed-name">{{ extension.name }}</h4>
+                <p class="installed-version">v{{ extension.installedVersion }}</p>
+              </div>
+              <div class="installed-actions">
+                <button class="toggle-button" (click)="toggleExtension(extension.id, extension.status !== 'enabled')">
+                  {{ extension.status === 'enabled' ? 'Disable' : 'Enable' }}
+                </button>
+                <button class="uninstall-button" (click)="uninstallExtension(extension.id)">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="installedMCPServers.length === 0 && installedExtensions.length === 0" class="empty-state">
+          <div class="empty-icon">📦</div>
+          <h3>No items installed</h3>
+          <p>Browse the MCP Servers and Extensions tabs to find useful tools to install.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Loading Overlay -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring"></div>
+    </div>
+    <p>Loading marketplace...</p>
+  </div>
+ </div>

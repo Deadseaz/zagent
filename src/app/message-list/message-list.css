@@ -1,0 +1,185 @@
+/* ZAGENT Message List Styles */
+
+.message-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 2rem;
+}
+
+.welcome-message {
+  text-align: center;
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.welcome-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  box-shadow: var(--glow-effect);
+}
+
+.welcome-icon svg {
+  color: var(--primary-background);
+}
+
+.welcome-message h2 {
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0;
+  background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.welcome-message p {
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.messages-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.message-item {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.user-message {
+  background: var(--surface-color);
+  margin-left: 3rem;
+  border: 1px solid var(--border-color);
+}
+
+.agent-message {
+  background: linear-gradient(135deg, rgba(160, 100, 255, 0.1), rgba(0, 200, 255, 0.1));
+  margin-right: 3rem;
+  border: 1px solid rgba(160, 100, 255, 0.3);
+}
+
+.system-message {
+  background: rgba(245, 158, 11, 0.1);
+  margin: 0 auto;
+  max-width: 80%;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.message-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.user-message .message-avatar {
+  background: var(--primary-accent);
+  color: var(--primary-background);
+}
+
+.agent-message .message-avatar {
+  background: var(--secondary-accent);
+  color: var(--primary-background);
+}
+
+.system-message .message-avatar {
+  background: #f59e0b;
+  color: var(--primary-background);
+}
+
+.message-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.message-text {
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.message-time {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.execution-time {
+  font-size: 0.75rem;
+  color: var(--secondary-accent);
+  font-weight: 500;
+}
+
+.welcome-commands {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(160, 100, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(160, 100, 255, 0.2);
+}
+
+.welcome-commands ul {
+  margin: 0.5rem 0 0 0;
+  padding-left: 1.5rem;
+}
+
+.welcome-commands li {
+  margin: 0.25rem 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .welcome-message {
+    padding: 2rem 1rem;
+  }
+
+  .welcome-icon {
+    width: 60px;
+    height: 60px;
+  }
+
+  .welcome-message h2 {
+    font-size: 1.5rem;
+  }
+
+  .welcome-message p {
+    font-size: 1rem;
+  }
+}
